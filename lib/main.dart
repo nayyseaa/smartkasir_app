@@ -16,7 +16,7 @@ class SmartKasirApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.pink, // Tantangan 1: Tema Warna Pink
+          seedColor: Colors.pink,
           brightness: Brightness.light,
         ),
         appBarTheme: const AppBarTheme(

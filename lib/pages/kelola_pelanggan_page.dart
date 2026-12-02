@@ -31,6 +31,7 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
   Future<void> _muatDataPelanggan() async {
     setState(() => _isLoading = true);
     final data = await DatabaseHelper.instance.getAllPelanggan();
+    if (!mounted) return;
     setState(() {
       _pelangganList = data;
       _isLoading = false;
@@ -44,13 +45,13 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
     }
     setState(() => _isLoading = true);
     final data = await DatabaseHelper.instance.searchPelanggan(keyword.trim());
+    if (!mounted) return;
     setState(() {
       _pelangganList = data;
       _isLoading = false;
     });
   }
 
-  // Tantangan T2: Rute khusus sepeda motor (&travelmode=two_wheeler)
   Future<void> _bukaRuteGoogleMaps(
     double latitude,
     double longitude,
@@ -68,14 +69,13 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
         await launchUrl(url, mode: LaunchMode.platformDefault);
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal meluncurkan Google Maps: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal meluncurkan Google Maps: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -102,17 +102,16 @@ class _KelolaPelangganPageState extends State<KelolaPelangganPage> {
             onPressed: () async {
               Navigator.pop(ctx);
               await DatabaseHelper.instance.deletePelanggan(pelanggan.id!);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Pelanggan "${pelanggan.namaPelanggan}" berhasil dihapus.',
-                    ),
-                    backgroundColor: Colors.orange,
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Pelanggan "${pelanggan.namaPelanggan}" berhasil dihapus.',
                   ),
-                );
-                _muatDataPelanggan();
-              }
+                  backgroundColor: Colors.orange,
+                ),
+              );
+              _muatDataPelanggan();
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
