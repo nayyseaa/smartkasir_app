@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/karyawan.dart';
@@ -5,6 +6,7 @@ import '../helpers/database_helper.dart';
 
 class FormKaryawanPage extends StatefulWidget {
   final Karyawan? karyawan;
+
   const FormKaryawanPage({super.key, this.karyawan});
 
   @override
@@ -19,8 +21,7 @@ class _FormKaryawanPageState extends State<FormKaryawanPage> {
   String _peranTerpilih = 'Kasir';
   final List<String> _daftarPeran = ['Kasir', 'Admin', 'Manajer'];
   bool _sedangMenyimpan = false;
-  
-  // VARIABEL TAMBAHAN: Untuk mengontrol visibilitas PIN (Ikon Mata)
+
   bool _obscurePin = true;
 
   bool get _isEditMode => widget.karyawan != null;
@@ -28,6 +29,7 @@ class _FormKaryawanPageState extends State<FormKaryawanPage> {
   @override
   void initState() {
     super.initState();
+
     if (_isEditMode) {
       _namaController.text = widget.karyawan!.namaKaryawan;
       _pinController.text = widget.karyawan!.pin;
@@ -44,6 +46,7 @@ class _FormKaryawanPageState extends State<FormKaryawanPage> {
 
   Future<void> _simpanKaryawan() async {
     if (!_formKey.currentState!.validate()) return;
+
     setState(() => _sedangMenyimpan = true);
 
     try {
@@ -61,6 +64,7 @@ class _FormKaryawanPageState extends State<FormKaryawanPage> {
       }
 
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -72,9 +76,11 @@ class _FormKaryawanPageState extends State<FormKaryawanPage> {
           behavior: SnackBarBehavior.floating,
         ),
       );
+
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Terjadi kesalahan database: $e'),
@@ -83,7 +89,9 @@ class _FormKaryawanPageState extends State<FormKaryawanPage> {
         ),
       );
     } finally {
-      if (mounted) setState(() => _sedangMenyimpan = false);
+      if (mounted) {
+        setState(() => _sedangMenyimpan = false);
+      }
     }
   }
 
@@ -94,7 +102,10 @@ class _FormKaryawanPageState extends State<FormKaryawanPage> {
       appBar: AppBar(
         title: Text(
           _isEditMode ? 'Edit Data Karyawan' : 'Tambah Staf Kasir Baru',
-          style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
         backgroundColor: const Color(0xFF1E3A8A),
         iconTheme: const IconThemeData(color: Colors.white),
@@ -115,41 +126,56 @@ class _FormKaryawanPageState extends State<FormKaryawanPage> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.badge_outlined, color: Colors.blue.shade800, size: 28),
+                    Icon(
+                      Icons.badge_outlined,
+                      color: Colors.blue.shade800,
+                      size: 28,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'Setiap staf kasir memiliki PIN 4 digit untuk login shift penjualan.',
-                        style: TextStyle(color: Colors.blue.shade900, fontSize: 12),
+                        style: TextStyle(
+                          color: Colors.blue.shade900,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
+
               const SizedBox(height: 20),
+
               TextFormField(
                 controller: _namaController,
                 decoration: InputDecoration(
                   labelText: 'Nama Lengkap Karyawan',
                   hintText: 'Contoh: Siti Rahmah',
                   prefixIcon: const Icon(Icons.person_outline),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                 ),
                 validator: (val) {
-                  if (val == null || val.trim().isEmpty) return 'Nama karyawan wajib diisi!';
-                  if (val.trim().length < 3) return 'Nama karyawan minimal 3 karakter!';
+                  if (val == null || val.trim().isEmpty) {
+                    return 'Nama karyawan wajib diisi!';
+                  }
+                  if (val.trim().length < 3) {
+                    return 'Nama karyawan minimal 3 karakter!';
+                  }
                   return null;
                 },
               ),
+
               const SizedBox(height: 16),
-              
-              // INPUT PIN DENGAN IKON MATA (SHOW / HIDE)
+
               TextFormField(
                 controller: _pinController,
                 keyboardType: TextInputType.number,
-                obscureText: _obscurePin, // Terikat pada status tombol mata
+                obscureText: _obscurePin,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(4),
@@ -158,35 +184,46 @@ class _FormKaryawanPageState extends State<FormKaryawanPage> {
                   labelText: 'PIN Kasir (4 Digit Angka)',
                   hintText: 'Contoh: 1234',
                   prefixIcon: const Icon(Icons.lock_outline),
-                  // Tombol Ikon Mata di bagian suffix
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscurePin ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      _obscurePin
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
                       color: Colors.grey,
                     ),
                     onPressed: () {
                       setState(() {
-                        _obscurePin = !_obscurePin; // Toggle status sembunyi/tampil
+                        _obscurePin = !_obscurePin;
                       });
                     },
                   ),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                 ),
                 validator: (val) {
-                  if (val == null || val.trim().isEmpty) return 'PIN kasir wajib diisi!';
-                  if (val.trim().length != 4) return 'PIN kasir harus tepat 4 digit angka!';
+                  if (val == null || val.trim().isEmpty) {
+                    return 'PIN kasir wajib diisi!';
+                  }
+                  if (val.trim().length != 4) {
+                    return 'PIN kasir harus tepat 4 digit angka!';
+                  }
                   return null;
                 },
               ),
+
               const SizedBox(height: 16),
+
               DropdownButtonFormField<String>(
-                value: _peranTerpilih,
+                initialValue: _peranTerpilih,
                 decoration: InputDecoration(
                   labelText: 'Peran / Jabatan Toko',
                   prefixIcon: const Icon(Icons.work_outline),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   filled: true,
                   fillColor: Colors.white,
                 ),
@@ -197,26 +234,48 @@ class _FormKaryawanPageState extends State<FormKaryawanPage> {
                   );
                 }).toList(),
                 onChanged: (val) {
-                  if (val != null) setState(() => _peranTerpilih = val);
+                  if (val != null) {
+                    setState(() => _peranTerpilih = val);
+                  }
                 },
               ),
+
               const SizedBox(height: 28),
+
               ElevatedButton.icon(
                 onPressed: _sedangMenyimpan ? null : _simpanKaryawan,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1E3A8A),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 icon: _sedangMenyimpan
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : Icon(_isEditMode ? Icons.check_circle_outline : Icons.save_outlined),
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Icon(
+                        _isEditMode
+                            ? Icons.check_circle_outline
+                            : Icons.save_outlined,
+                      ),
                 label: Text(
                   _sedangMenyimpan
                       ? 'Menyimpan Data...'
-                      : (_isEditMode ? 'Perbarui Data Karyawan' : 'Simpan Karyawan Baru'),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      : (_isEditMode
+                          ? 'Perbarui Data Karyawan'
+                          : 'Simpan Karyawan Baru'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
                 ),
               ),
             ],

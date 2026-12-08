@@ -386,6 +386,22 @@ class DatabaseHelper {
     return 'INV-$dateCode-$counterStr';
   }
 
+  Future<dynamic> getTopProdukTerlaris({int limit = 5}) async {
+    final db = await instance.database;
+    final result = await db.rawQuery('''
+      SELECT
+        id_produk,
+        nama_produk,
+        COALESCE(SUM(jumlah_qty), 0) AS total_qty,
+        COALESCE(SUM(subtotal), 0) AS total_omzet
+      FROM detail_transaksi
+      GROUP BY id_produk, nama_produk
+      ORDER BY total_qty DESC, total_omzet DESC
+      LIMIT ?
+    ''', [limit]);
+    return result;
+  }
+
   Future<int> insertProduk(Produk produk) async {
     final db = await instance.database;
     return await db.insert('produk', produk.toMap());
@@ -414,7 +430,7 @@ class DatabaseHelper {
     final result = await db.query(
       'produk',
       where: 'nama_produk LIKE ? OR kode_produk LIKE ?',
-      whereArgs: ['%$keyword\%', '\%$keyword%'],
+      whereArgs: ['%$keyword%', '%$keyword%'],
       orderBy: 'id DESC',
     );
     return result.map((json) => Produk.fromMap(json)).toList();
@@ -483,7 +499,7 @@ class DatabaseHelper {
     final result = await db.query(
       'pelanggan',
       where: 'nama_pelanggan LIKE ? OR nomor_wa LIKE ? OR kode_pelanggan LIKE ?',
-      whereArgs: ['%$keyword%', '%$keyword\%', '\%$keyword%'],
+      whereArgs: ['%$keyword%', '%$keyword%', '%$keyword%'],
       orderBy: 'id DESC',
     );
     return result.map((json) => Pelanggan.fromMap(json)).toList();
